@@ -7,7 +7,7 @@ import android.hardware.camera2.CameraAccessException
  * For API < 23
  */
 @Suppress("deprecation")
-class FlashLight : Light {
+class FlashLight : ILight {
 
     private var camera: Camera? = null;
     private var parameters: Camera.Parameters? = null;

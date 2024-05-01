@@ -10,7 +10,7 @@ class AppFlashLight {
 
     companion object {
         @RequiresApi(Build.VERSION_CODES.M)
-        fun getLight(context: Context, currentApi: Int): Light {
+        fun getLight(context: Context, currentApi: Int): ILight {
             return if (currentApi >= API_23)
                 FlashLight23(context)
             else

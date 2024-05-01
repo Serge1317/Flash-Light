@@ -1,6 +1,6 @@
 package dev.vprogrammer.flashlight
 
-interface Light {
+interface ILight {
     fun init()
     fun on()
     fun off()

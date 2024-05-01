@@ -10,7 +10,7 @@ import androidx.annotation.RequiresApi
  * For API >= 23
  */
 @RequiresApi(Build.VERSION_CODES.M)
-class FlashLight23(private val context: Context) : Light {
+class FlashLight23(private val context: Context) : ILight {
 
     private var cameraManager: CameraManager? = null
     private var cameraID: String? = null
