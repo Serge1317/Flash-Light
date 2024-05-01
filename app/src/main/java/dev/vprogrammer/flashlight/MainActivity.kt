@@ -1,5 +1,6 @@
 package dev.vprogrammer.flashlight
 
+import android.annotation.SuppressLint
 import android.os.Build
 import android.os.Bundle
 import android.support.v4.media.session.MediaSessionCompat
@@ -38,7 +39,7 @@ class MainActivity : AppCompatActivity() {
      * use volume key as a light toggle
      */
     private fun useVolumeKeys() {
-        mediaSessionCompat = MediaSessionCompat(this,  "MediaSessionCompat")
+        mediaSessionCompat = MediaSessionCompat(this, "MediaSessionCompat")
         mediaSessionCompat.setPlaybackState(
             PlaybackStateCompat.Builder()
                 .setState(PlaybackStateCompat.STATE_PLAYING, 0, 0F)
@@ -46,7 +47,7 @@ class MainActivity : AppCompatActivity() {
         )
 
         // api21+ https://issuetracker.google.com/issues/37121736
-        val volumeProvider = object : VolumeProviderCompat(VOLUME_CONTROL_RELATIVE, 100, 50) {
+        val volumeProvider = object : VolumeProviderCompat(VOLUME_CONTROL_RELATIVE, 0, 0) {
             override fun onAdjustVolume(direction: Int) {
                 super.onAdjustVolume(direction)
                 // -1 volume down, 1 volume up, 0 volume released
@@ -72,8 +73,15 @@ class MainActivity : AppCompatActivity() {
             flashLightOn()
     }
 
+    @SuppressLint("UseCompatLoadingForDrawables")
     private fun updateUi() {
-        binding.toggleFlashlight.isChecked = !isLight
+        if (isLight){
+            binding.toggleFlashlight
+                .setImageDrawable(resources.getDrawable(R.drawable.ic_on, null))
+        } else{
+            binding.toggleFlashlight
+                .setImageDrawable(resources.getDrawable(R.drawable.ic_off, null))
+        }
     }
 
     private fun flashLightOn() {

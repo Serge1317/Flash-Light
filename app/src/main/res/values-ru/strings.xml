@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Фонарик</string>
+    <string name="use_volume_button">Используйте кнопку уменьшить громкость для вкл./отк. фонарика</string>
+    <string name="toggle_button">Кнопка включения/отключения</string>
+</resources>
