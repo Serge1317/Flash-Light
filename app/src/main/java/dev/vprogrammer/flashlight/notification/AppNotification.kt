@@ -1,4 +1,4 @@
-package dev.vprogrammer.flashlight
+package dev.vprogrammer.flashlight.notification
 
 import android.app.Notification
 import android.app.NotificationChannel
@@ -11,6 +11,8 @@ import android.os.Build
 import androidx.annotation.RequiresApi
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.NotificationCompat
+import dev.vprogrammer.flashlight.MainActivity
+import dev.vprogrammer.flashlight.R
 
 
 @RequiresApi(Build.VERSION_CODES.M)
@@ -35,17 +37,7 @@ class AppNotification(private val context: Context) {
             )
             notificationManager.createNotificationChannel(channel)
         }
-//
-//        val intentRemove = Intent(context, MainActivity::class.java).apply {
-//            flags = Intent.FLAG_ACTIVITY_SINGLE_TOP
-//            putExtra(REMOVE_ACTIVITY, true)
-//        }
-//        val pendingIntentRemove = PendingIntent.getActivity(
-//            context,
-//            0,
-//            intentRemove,
-//            PendingIntent.FLAG_CANCEL_CURRENT or PendingIntent.FLAG_IMMUTABLE
-//        )
+
         val notificationBuilder = NotificationCompat.Builder(context, ID_CHANNEL)
             .setSmallIcon(R.drawable.ic_flash_light)
             .setLargeIcon(BitmapFactory.decodeResource(context.resources, R.drawable.ic_off))
@@ -54,7 +46,6 @@ class AppNotification(private val context: Context) {
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setAutoCancel(false)
             .setChannelId(PRIMARY_CHANNEL_ID)
-//            .setDeleteIntent(pendingIntentRemove)
 
         val intent = Intent(context, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_SINGLE_TOP
@@ -66,8 +57,7 @@ class AppNotification(private val context: Context) {
             PendingIntent.FLAG_CANCEL_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         notificationBuilder.setContentIntent(pendingIntent)
-        val notification = notificationBuilder.build()
-        return notification
+        return notificationBuilder.build()
     }
 
     fun show() {
@@ -82,6 +72,5 @@ class AppNotification(private val context: Context) {
         private const val ID_CHANNEL = "id_channel"
         private const val ID_NOTIFICATION = 127 // just a random number
         private const val PRIMARY_CHANNEL_ID = "dev.vprogrammer.flashlight"
-        const val REMOVE_ACTIVITY = "remove_activity_app_notification"
     }
 }

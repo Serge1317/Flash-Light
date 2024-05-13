@@ -1,24 +1,19 @@
 package dev.vprogrammer.flashlight
 
 import android.annotation.SuppressLint
-import android.app.NotificationManager
-import android.app.PendingIntent
-import android.content.BroadcastReceiver
-import android.content.Context
 import android.content.Intent
-import android.graphics.BitmapFactory
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import android.support.v4.media.session.MediaSessionCompat
 import android.support.v4.media.session.PlaybackStateCompat
-import android.text.TextUtils
 import androidx.annotation.RequiresApi
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.app.NotificationCompat
 import androidx.media.VolumeProviderCompat
 import dev.vprogrammer.flashlight.databinding.ActivityMainBinding
 import dev.vprogrammer.flashlight.light_api.ILight
+import dev.vprogrammer.flashlight.notification.AppNotification
+import dev.vprogrammer.flashlight.notification.NLService
 
 @RequiresApi(Build.VERSION_CODES.M)
 class MainActivity : AppCompatActivity() {
@@ -57,12 +52,11 @@ class MainActivity : AppCompatActivity() {
         return flat?.contains(packageName) ?: false
     }
 
-    override fun onResume() {
-        super.onResume()
-        val closeActivity = intent.getBooleanExtra(NLService.REMOVE_ACTIVITY, false)
-        println("close activity *********** $closeActivity")
+    override fun onNewIntent(intent: Intent?) {
+        super.onNewIntent(intent)
+        val closeActivity = intent?.getBooleanExtra(NLService.REMOVE_ACTIVITY, false) ?: false
         if(closeActivity){
-            println("close activity ***********")
+           this.finish()
         }
     }
 
@@ -134,12 +128,4 @@ class MainActivity : AppCompatActivity() {
         notification.close()
     }
 
-
-    inner class NLServiceReceiver : BroadcastReceiver() {
-
-        override fun onReceive(context: Context, intent: Intent) {
-
-
-        }
-    }
 }
