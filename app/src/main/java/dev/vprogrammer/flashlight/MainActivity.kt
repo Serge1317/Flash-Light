@@ -1,14 +1,24 @@
 package dev.vprogrammer.flashlight
 
 import android.annotation.SuppressLint
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.graphics.BitmapFactory
 import android.os.Build
 import android.os.Bundle
+import android.provider.Settings
 import android.support.v4.media.session.MediaSessionCompat
 import android.support.v4.media.session.PlaybackStateCompat
+import android.text.TextUtils
 import androidx.annotation.RequiresApi
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.app.NotificationCompat
 import androidx.media.VolumeProviderCompat
 import dev.vprogrammer.flashlight.databinding.ActivityMainBinding
+import dev.vprogrammer.flashlight.light_api.ILight
 
 @RequiresApi(Build.VERSION_CODES.M)
 class MainActivity : AppCompatActivity() {
@@ -20,7 +30,7 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var mediaSessionCompat: MediaSessionCompat
     private lateinit var light: ILight
-
+    private lateinit var notification: AppNotification
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -28,11 +38,32 @@ class MainActivity : AppCompatActivity() {
             setContentView(it.root)
         }
 
+        notification = AppNotification(this)
         light = AppFlashLight.getLight(this, currentApi)
         light.init()
+
         initOnOffButton()
         updateUi()
         useVolumeKeys()
+        notification.show()
+
+        if (!isNotificationServiceEnabled()) {
+            startActivity(Intent("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS"))
+        }
+    }
+    private fun isNotificationServiceEnabled(): Boolean {
+        val packageName = packageName
+        val flat = Settings.Secure.getString(contentResolver, "enabled_notification_listeners")
+        return flat?.contains(packageName) ?: false
+    }
+
+    override fun onResume() {
+        super.onResume()
+        val closeActivity = intent.getBooleanExtra(NLService.REMOVE_ACTIVITY, false)
+        println("close activity *********** $closeActivity")
+        if(closeActivity){
+            println("close activity ***********")
+        }
     }
 
     /**
@@ -75,10 +106,10 @@ class MainActivity : AppCompatActivity() {
 
     @SuppressLint("UseCompatLoadingForDrawables")
     private fun updateUi() {
-        if (isLight){
+        if (isLight) {
             binding.toggleFlashlight
                 .setImageDrawable(resources.getDrawable(R.drawable.ic_on, null))
-        } else{
+        } else {
             binding.toggleFlashlight
                 .setImageDrawable(resources.getDrawable(R.drawable.ic_off, null))
         }
@@ -100,5 +131,15 @@ class MainActivity : AppCompatActivity() {
         super.onDestroy()
         mediaSessionCompat.release()
         light.finish()
+        notification.close()
+    }
+
+
+    inner class NLServiceReceiver : BroadcastReceiver() {
+
+        override fun onReceive(context: Context, intent: Intent) {
+
+
+        }
     }
 }

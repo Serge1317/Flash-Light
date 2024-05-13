@@ -3,4 +3,6 @@
     <string name="app_name">Фонарик</string>
     <string name="use_volume_button">Используйте кнопку уменьшить громкость для вкл./отк. фонарика</string>
     <string name="toggle_button">Кнопка включения/отключения</string>
+    <string name="notification_title">Фонарик</string>
+    <string name="notification_description">Приложение фонарик - активно</string>
 </resources>

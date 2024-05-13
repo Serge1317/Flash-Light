@@ -1,4 +1,4 @@
-package dev.vprogrammer.flashlight
+package dev.vprogrammer.flashlight.light_api
 
 import android.content.Context
 import android.hardware.camera2.CameraAccessException

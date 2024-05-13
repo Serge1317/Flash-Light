@@ -1,4 +1,4 @@
-package dev.vprogrammer.flashlight
+package dev.vprogrammer.flashlight.light_api
 
 interface ILight {
     fun init()
