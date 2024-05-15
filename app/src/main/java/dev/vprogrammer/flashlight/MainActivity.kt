@@ -1,7 +1,10 @@
 package dev.vprogrammer.flashlight
 
 import android.annotation.SuppressLint
+import android.content.BroadcastReceiver
+import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
@@ -27,11 +30,21 @@ class MainActivity : AppCompatActivity() {
     private lateinit var light: ILight
     private lateinit var notification: AppNotification
 
+    private val removeActivityReceiver = object: BroadcastReceiver(){
+       override fun onReceive(context: Context?, intent: Intent?) {
+           if(intent?.action == NLService.REMOVE_ACTIVITY_ACTION){
+               this@MainActivity.finish()
+           }
+       }
+   }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityMainBinding.inflate(layoutInflater).also {
             setContentView(it.root)
         }
+        val intentFilter = IntentFilter(NLService.REMOVE_ACTIVITY_ACTION)
+        registerReceiver(removeActivityReceiver, intentFilter)
 
         notification = AppNotification(this)
         light = AppFlashLight.getLight(this, currentApi)
@@ -39,31 +52,24 @@ class MainActivity : AppCompatActivity() {
 
         initOnOffButton()
         updateUi()
-        useVolumeKeys()
+        listenVolumeKeys()
         notification.show()
 
         if (!isNotificationServiceEnabled()) {
             startActivity(Intent("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS"))
         }
     }
+
     private fun isNotificationServiceEnabled(): Boolean {
         val packageName = packageName
         val flat = Settings.Secure.getString(contentResolver, "enabled_notification_listeners")
         return flat?.contains(packageName) ?: false
     }
 
-    override fun onNewIntent(intent: Intent?) {
-        super.onNewIntent(intent)
-        val closeActivity = intent?.getBooleanExtra(NLService.REMOVE_ACTIVITY, false) ?: false
-        if(closeActivity){
-           this.finish()
-        }
-    }
-
     /**
      * use volume key as a light toggle
      */
-    private fun useVolumeKeys() {
+    private fun listenVolumeKeys() {
         mediaSessionCompat = MediaSessionCompat(this, "MediaSessionCompat")
         mediaSessionCompat.setPlaybackState(
             PlaybackStateCompat.Builder()
@@ -126,6 +132,7 @@ class MainActivity : AppCompatActivity() {
         mediaSessionCompat.release()
         light.finish()
         notification.close()
+        unregisterReceiver(removeActivityReceiver)
     }
 
 }
