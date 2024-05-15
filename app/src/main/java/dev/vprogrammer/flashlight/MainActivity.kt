@@ -23,6 +23,9 @@ import dev.vprogrammer.flashlight.notification.NLService
 @RequiresApi(Build.VERSION_CODES.M)
 class MainActivity : AppCompatActivity() {
 
+    private val NOTIFICATION_SETTINGS = "android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS"
+    private val ENABLE_NOTIFICATION_LISTENERS = "enabled_notification_listeners"
+
     private lateinit var binding: ActivityMainBinding;
 
     private val currentApi = Build.VERSION.SDK_INT
@@ -56,7 +59,10 @@ class MainActivity : AppCompatActivity() {
         updateUi()
         listenVolumeKeys()
         notification.show()
+    }
 
+    override fun onResume() {
+        super.onResume()
         checkNotificationServiceEnabled()
     }
 
@@ -68,7 +74,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun isNotificationServiceEnabled(): Boolean {
         val packageName = packageName
-        val flat = Settings.Secure.getString(contentResolver, "enabled_notification_listeners")
+        val flat = Settings.Secure.getString(contentResolver, ENABLE_NOTIFICATION_LISTENERS)
         return flat?.contains(packageName) ?: false
     }
 
@@ -76,7 +82,7 @@ class MainActivity : AppCompatActivity() {
         val listener = DialogInterface.OnClickListener(){_, which ->
                 when(which){
                     DialogInterface.BUTTON_POSITIVE -> {
-                        startActivity(Intent("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS"))
+                        startActivity(Intent(NOTIFICATION_SETTINGS))
                     }
                     DialogInterface.BUTTON_NEGATIVE -> {
                         this@MainActivity.finish()
@@ -93,6 +99,7 @@ class MainActivity : AppCompatActivity() {
             }.create()
         dialog.show()
     }
+
     /**
      * use volume key as a light toggle
      */
