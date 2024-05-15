@@ -4,5 +4,9 @@
     <string name="toggle_button">Toggle button</string>
     <string name="notification_title">Flash light</string>
     <string name="notification_description">Flash light is active</string>
+    <string name="allow_notifications">Allow notifications</string>
+    <string name="allow_notification_massage">For normal operation, you need to enable notification management for this application!</string>
+    <string name="yes">Yes</string>
+    <string name="no">No</string>
 
 </resources>

@@ -3,6 +3,7 @@ package dev.vprogrammer.flashlight
 import android.annotation.SuppressLint
 import android.content.BroadcastReceiver
 import android.content.Context
+import android.content.DialogInterface
 import android.content.Intent
 import android.content.IntentFilter
 import android.os.Build
@@ -11,6 +12,7 @@ import android.provider.Settings
 import android.support.v4.media.session.MediaSessionCompat
 import android.support.v4.media.session.PlaybackStateCompat
 import androidx.annotation.RequiresApi
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.media.VolumeProviderCompat
 import dev.vprogrammer.flashlight.databinding.ActivityMainBinding
@@ -55,8 +57,12 @@ class MainActivity : AppCompatActivity() {
         listenVolumeKeys()
         notification.show()
 
+        checkNotificationServiceEnabled()
+    }
+
+    private fun checkNotificationServiceEnabled(){
         if (!isNotificationServiceEnabled()) {
-            startActivity(Intent("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS"))
+            showDialog()
         }
     }
 
@@ -66,6 +72,27 @@ class MainActivity : AppCompatActivity() {
         return flat?.contains(packageName) ?: false
     }
 
+    private fun showDialog(){
+        val listener = DialogInterface.OnClickListener(){_, which ->
+                when(which){
+                    DialogInterface.BUTTON_POSITIVE -> {
+                        startActivity(Intent("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS"))
+                    }
+                    DialogInterface.BUTTON_NEGATIVE -> {
+                        this@MainActivity.finish()
+                    }
+                }
+        }
+        val dialog = AlertDialog.Builder(this)
+            .setTitle(getString(R.string.allow_notifications))
+            .setMessage(getString(R.string.allow_notification_massage))
+            .setPositiveButton(getString(R.string.yes), listener)
+            .setNegativeButton(getString(R.string.no), listener)
+            .setOnCancelListener{
+                this@MainActivity.finish()
+            }.create()
+        dialog.show()
+    }
     /**
      * use volume key as a light toggle
      */
